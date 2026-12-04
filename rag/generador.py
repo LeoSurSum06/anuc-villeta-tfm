@@ -11,7 +11,7 @@ import json
 import re
 import urllib.request
 
-from .embeddings import normalizar
+from .embeddings import raices
 from .filtros import delimitar_datos
 
 INSTRUCCION = (
@@ -52,13 +52,15 @@ class GeneradorExtractivo(Generador):
         self.max_frases = max_frases
 
     def generar(self, consulta, fragmentos):
-        q = set(re.findall(r"\w+", normalizar(consulta)))
+        q = set(raices(consulta))
         candidatas = []
         for i, f in enumerate(fragmentos, 1):
             for frase in re.split(r"(?<=[.!?])\s+", f.texto.replace("\n", " ")):
-                w = set(re.findall(r"\w+", normalizar(frase)))
+                w = set(raices(frase))
                 if len(frase.split()) >= 4:
-                    candidatas.append((len(q & w) / (len(q) or 1), i, frase.strip()))
+                    # solapamiento con la consulta; a igualdad, gana el fragmento mejor clasificado
+                    candidatas.append((len(q & w) / (len(q) or 1) + 0.25 / i, i, frase.strip()))
+        candidatas = [c for c in candidatas if c[0] > 0.25 / c[1] + 1e-9] or candidatas
         candidatas.sort(key=lambda c: -c[0])
         elegidas = [c for c in candidatas[:self.max_frases] if c[0] > 0]
         if not elegidas:

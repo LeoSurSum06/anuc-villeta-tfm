@@ -1,0 +1,3 @@
+Caladea (Regular, Bold, Italic): licencia Apache 2.0 (Carlito/Caladea, Google Crosextra).
+Latin Modern Mono y Latin Modern Roman Caps: GUST Font License (redistribución libre).
+Las fuentes se incluyen en el aplicativo para que funcione sin conexión a internet.

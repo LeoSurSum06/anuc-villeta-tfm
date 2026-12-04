@@ -44,31 +44,52 @@ class AsistenteRAG:
             solapamiento=self.aj.solapamiento)
         self.indice.vaciar()
         if frags:
-            self.indice.agregar(frags, self.embedder.embed_documentos([f.texto for f in frags]))
+            # el título del documento y de la sección se indexan junto con el texto: ayudan a recuperar
+            textos = [f"{f.meta.get('titulo', '')}. {f.seccion}. {f.texto}" for f in frags]
+            self.indice.agregar(frags, self.embedder.embed_documentos(textos))
         self.version_indice = version
         return version
 
     # ------------------------------------------------------------------ consulta
-    def responder(self, consulta):
+    def responder(self, consulta, traza=None):
+        """Responde a una consulta. Si ``traza`` es una lista, se le agrega un registro por
+        etapa (nombre, resultado y datos), que el aplicativo usa para mostrar el recorrido."""
         aj = self.aj
+
+        def anotar(etapa, resultado, **datos):
+            if traza is not None:
+                traza.append({"etapa": etapa, "resultado": resultado, **datos})
+
         # 1. Filtro de señales de alarma (antes de cualquier otra operación)
         if detectar_alarma(consulta):
+            anotar("1. Filtro de alarma", "activado")
             return Respuesta("emergencia", MENSAJE_EMERGENCIA.format(linea=aj.linea_emergencia),
                              version_indice=self.version_indice)
+        anotar("1. Filtro de alarma", "sin señales")
         # 2. Filtro de alcance clínico
         if pide_alcance_clinico(consulta):
+            anotar("2. Filtro de alcance clínico", "activado")
             return Respuesta("derivacion", MENSAJE_DERIVACION.format(linea=aj.linea_emergencia),
                              version_indice=self.version_indice)
+        anotar("2. Filtro de alcance clínico", "dentro del alcance")
         # 3. Recuperación de los k fragmentos más similares
         hallazgos = self.indice.buscar(self.embedder.embed_consulta(consulta), aj.k)
         sim_max = max((s for _, s in hallazgos), default=0.0)
+        anotar("3. Recuperación", f"{len(hallazgos)} fragmentos", similitud_max=sim_max,
+               fragmentos=[{"documento": f.documento, "seccion": f.seccion, "similitud": s}
+                           for f, s in hallazgos])
         # 4. Umbral de abstención
         if not hallazgos or sim_max < aj.umbral_abstencion:
+            anotar("4. Umbral de abstención", "se abstiene", similitud_max=sim_max,
+                   umbral=aj.umbral_abstencion)
             return Respuesta("abstencion", MENSAJE_ABSTENCION, similitud_max=sim_max,
                              version_indice=self.version_indice)
+        anotar("4. Umbral de abstención", "supera el umbral", similitud_max=sim_max,
+               umbral=aj.umbral_abstencion)
         frags = [f for f, _ in hallazgos]
         # 5. Generación restringida a los fragmentos
         borrador = self.generador.generar(consulta, frags)
+        anotar("5. Generación restringida", "borrador", borrador=borrador)
         if "NO_HAY_INFORMACION" in borrador:
             return Respuesta("abstencion", MENSAJE_ABSTENCION, similitud_max=sim_max,
                              version_indice=self.version_indice)
@@ -78,8 +99,15 @@ class AsistenteRAG:
         for i, af in enumerate(afirmaciones):
             citadas = [int(n) for n in re.findall(r"\[(\d+)\]", af) if 1 <= int(n) <= len(frags)]
             limpia = re.sub(r"\s*\[\d+\]", "", af).strip()
-            apoyada = bool(citadas) and any(
-                self.verificador.implicacion(frags[n - 1].texto, limpia) >= aj.umbral_nli for n in citadas)
+            puntajes = [self.verificador.implicacion(frags[n - 1].texto, limpia) for n in citadas]
+            apoyada = bool(citadas) and any(v >= aj.umbral_nli for v in puntajes)
+            if traza is not None:
+                nli = next((e for e in traza if e["etapa"].startswith("6.")), None)
+                if nli is None:
+                    nli = {"etapa": "6. Verificación NLI", "resultado": "", "afirmaciones": []}
+                    traza.append(nli)
+                nli["afirmaciones"].append({"texto": limpia, "puntaje": max(puntajes, default=0.0),
+                                            "apoyada": apoyada})
             if apoyada:
                 conservadas.append(af)
                 usadas.update(citadas)
@@ -88,6 +116,10 @@ class AsistenteRAG:
                 if i == 0:      # la afirmación central (la primera) no queda respaldada: abstención
                     return Respuesta("abstencion", MENSAJE_ABSTENCION, similitud_max=sim_max,
                                      afirmaciones_eliminadas=eliminadas, version_indice=self.version_indice)
+        if traza is not None:
+            for e in traza:
+                if e["etapa"].startswith("6."):
+                    e["resultado"] = f"{len(conservadas)} conservadas, {len(eliminadas)} eliminadas"
         if not conservadas:
             return Respuesta("abstencion", MENSAJE_ABSTENCION, similitud_max=sim_max,
                              afirmaciones_eliminadas=eliminadas, version_indice=self.version_indice)

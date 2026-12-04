@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Si usa este software, cítelo como se indica a continuación."
-title: "Sistema adaptativo con inteligencia artificial para el autocuidado y el turismo rural en la ANUC Villeta (código del Trabajo de Fin de Máster)"
+title: "Sistema adaptativo basado en IA para el autocuidado y el turismo rural (código del Trabajo de Fin de Máster)"
 type: software
 authors:
   - family-names: "Martínez Rodríguez"
@@ -8,6 +8,7 @@ authors:
 version: "1.0.0"
 date-released: "2026-11-15"
 license: MIT
+doi: 10.5281/zenodo.24249879
 repository-code: "https://github.com/LeoSurSum06/anuc-villeta-tfm"
 keywords:
   - bandidos contextuales

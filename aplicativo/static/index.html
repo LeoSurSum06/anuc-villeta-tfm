@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es" data-tema="dia">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{CSRF}}">
+<title>Cuaderno de Campo · Demostración</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<div class="libro">
+  <aside class="lomo" aria-label="Navegación">
+    <div class="rotulo" aria-hidden="true">Cuaderno de campo</div>
+    <nav>
+      <a href="#perfil" data-sec="perfil"><span>01</span>Perfil</a>
+      <a href="#practica" data-sec="practica"><span>02</span>Práctica</a>
+      <a href="#ruta" data-sec="ruta"><span>03</span>Ruta</a>
+      <a href="#asistente" data-sec="asistente"><span>04</span>Asistente</a>
+      <a href="#simulacion" data-sec="simulacion"><span>05</span>Simulación</a>
+    </nav>
+    <button id="tema" type="button" class="boton-tema" aria-pressed="false">Modo noche</button>
+  </aside>
+
+  <main id="contenido" tabindex="-1">
+    <header class="cabecera">
+      <p class="sello">Demostración</p>
+      <h1>Autocuidado y turismo rural</h1>
+      <p class="sub">Prototipo de escritorio del Trabajo de Fin de Máster. Todo se calcula en este equipo y nada se guarda al cerrarlo.</p>
+      <p class="aviso" id="aviso"></p>
+    </header>
+
+    <section id="perfil" class="hoja" data-sec="perfil" aria-labelledby="t-perfil">
+      <h2 id="t-perfil"><span>01</span> Perfil y diagnóstico</h2>
+      <div class="dos">
+        <form id="f-perfil" class="ficha" autocomplete="off">
+          <p class="nota">Cree un perfil ficticio. No escriba datos reales de ninguna persona: el sistema le asigna un código aleatorio.</p>
+          <label>Labor principal<select name="labor" id="labor"></select></label>
+          <label>Rango de edad<select name="edad" id="edad"></select></label>
+          <label>Lectura<select name="lectura" id="lectura">
+            <option value="0">Con dificultad</option><option value="1" selected>Normal</option><option value="2">Fluida</option></select></label>
+          <label class="casilla"><input type="checkbox" name="voz" id="voz"> Prefiere escuchar el contenido</label>
+          <fieldset id="diag"><legend>Diagnóstico inicial (opcional)</legend></fieldset>
+          <button class="primario" type="submit">Crear perfil</button>
+        </form>
+        <div class="ficha" id="mapa-dominio" aria-live="polite">
+          <h3>Mapa de dominio</h3>
+          <p class="vacio" id="vacio-perfil">Cree un perfil para ver las 14 competencias.</p>
+          <div id="barras"></div>
+          <p class="leyenda" id="ley-dominio" hidden>La marca corta indica 0,60 (prioridad de señales de alarma) y la larga 0,95 (competencia dominada). Las filas con relleno pleno son las de su labor.</p>
+          <button id="borrar" type="button" class="secundario" hidden>Borrar este perfil</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="practica" class="hoja" data-sec="practica" aria-labelledby="t-practica" hidden>
+      <h2 id="t-practica"><span>02</span> Práctica adaptativa</h2>
+      <div class="dos">
+        <div class="ficha" id="actividad">
+          <p class="vacio" id="vacio-act">Cree un perfil y pida la primera actividad.</p>
+          <div id="act-cuerpo" hidden>
+            <p class="etiqueta" id="act-meta"></p>
+            <h3 id="act-comp"></h3>
+            <p class="motivo" id="act-motivo"></p>
+            <p id="act-texto" class="lectura"></p>
+            <details id="act-pista" hidden><summary>Ver la lección</summary><p id="act-pista-t" class="lectura"></p></details>
+            <button id="escuchar" type="button" class="secundario">Escuchar</button>
+            <form id="f-resp"><fieldset><legend id="act-pregunta"></legend><div id="opciones"></div></fieldset>
+              <div class="fila"><button class="primario" type="submit" id="enviar">Responder</button>
+              <button class="secundario" type="button" id="omitir">Omitir</button></div></form>
+            <div id="resultado" class="resultado" role="status" aria-live="polite" hidden></div>
+          </div>
+          <button id="siguiente" type="button" class="primario" disabled>Pedir actividad</button>
+        </div>
+        <div class="ficha">
+          <h3>Últimas actividades</h3>
+          <ol id="historial" class="historial"></ol>
+          <p class="leyenda">La política es <em>reglas expertas</em>. Una regla de seguridad obliga a practicar las señales de alarma (C7) hasta superar 0,60 y la dificultad avanzada solo se ofrece cuando el dominio ya es alto.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="ruta" class="hoja" data-sec="ruta" aria-labelledby="t-ruta" hidden>
+      <h2 id="t-ruta"><span>03</span> Recomendador de rutas</h2>
+      <div class="dos asim">
+        <form id="f-ruta" class="ficha">
+          <p class="nota">Finca de demostración con puntos de interés generados con una semilla. El algoritmo es una heurística de inserción con mejora local; se compara con el óptimo exacto.</p>
+          <label>Finca (semilla)<input type="number" name="semilla" min="0" max="999" value="3" required></label>
+          <label>Puntos de interés<input type="number" name="n_puntos" min="4" max="12" value="8" required></label>
+          <label>Tiempo del grupo (minutos)<input type="number" name="minutos" min="60" max="360" step="10" value="180" required></label>
+          <label>Ritmo de marcha<select name="ritmo"><option value="lento">Lento</option><option value="normal" selected>Normal</option><option value="rapido">Rápido</option></select></label>
+          <fieldset id="cerrados"><legend>Puntos cerrados hoy</legend></fieldset>
+          <button class="primario" type="submit">Calcular ruta</button>
+        </form>
+        <div class="ficha">
+          <h3>Plano y recorrido</h3>
+          <p class="vacio" id="vacio-ruta">Calcule una ruta para ver el plano.</p>
+          <svg id="plano" role="img" aria-label="Plano de la finca con la ruta recomendada" viewBox="0 0 520 420" hidden></svg>
+          <div id="ruta-datos" hidden>
+            <p id="ruta-resumen" class="resumen"></p>
+            <table class="tabla"><caption>Itinerario recomendado</caption>
+              <thead><tr><th scope="col">#</th><th scope="col">Punto</th><th scope="col">Llegada (min)</th><th scope="col">Estancia (min)</th><th scope="col">Interés</th></tr></thead>
+              <tbody id="ruta-filas"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="asistente" class="hoja" data-sec="asistente" aria-labelledby="t-asistente" hidden>
+      <h2 id="t-asistente"><span>04</span> Asistente con abstención</h2>
+      <div class="dos asim">
+        <div class="ficha">
+          <form id="f-asistente">
+            <p class="nota">Responde solo con el corpus de demostración (11 documentos propios, sin validar). Si no encuentra respaldo, se abstiene.</p>
+            <label>Su pregunta<textarea name="consulta" id="consulta" rows="3" maxlength="400" required placeholder="Por ejemplo: ¿Cómo guardo los agroquímicos?"></textarea></label>
+            <div class="fila"><button class="primario" type="submit">Preguntar</button>
+            <button class="secundario" type="button" id="ejemplos-b">Ver ejemplos</button></div>
+          </form>
+          <ul id="ejemplos" class="ejemplos" hidden></ul>
+          <div id="respuesta" class="respuesta" aria-live="polite" hidden></div>
+        </div>
+        <div class="ficha">
+          <h3>Recorrido de la consulta</h3>
+          <p class="vacio" id="vacio-traza">Aquí verá las etapas del sistema para cada pregunta.</p>
+          <ol id="traza" class="traza"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="simulacion" class="hoja" data-sec="simulacion" aria-labelledby="t-sim" hidden>
+      <h2 id="t-sim"><span>05</span> Panel de simulación</h2>
+      <div class="dos asim">
+        <form id="f-sim" class="ficha">
+          <p class="nota">Ejecuta el simulador del Trabajo con perfiles sintéticos. Es una versión reducida: la memoria usa 50 semillas y 200 rondas.</p>
+          <label>Escenario<select name="escenario" id="escenario"></select></label>
+          <fieldset id="politicas"><legend>Políticas a comparar</legend></fieldset>
+          <label>Perfiles por estrato (1 a 3)<input type="number" name="n_por_estrato" min="1" max="3" value="2" required></label>
+          <label>Rondas por perfil (20 a 150)<input type="number" name="rondas" min="20" max="150" step="10" value="100" required></label>
+          <label>Semilla<input type="number" name="semilla" min="0" max="999" value="0" required></label>
+          <button class="primario" type="submit" id="lanzar">Ejecutar simulación</button>
+          <p id="progreso" class="leyenda" role="status" aria-live="polite"></p>
+        </form>
+        <div class="ficha">
+          <h3>Resultados</h3>
+          <p class="vacio" id="vacio-sim">Ejecute una simulación para ver los gráficos.</p>
+          <div id="graficos"></div>
+          <div id="tabla-sim" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="pie">Cuaderno de Campo 1.0 · Trabajo de Fin de Máster en Inteligencia Artificial · Licencia MIT</footer>
+  </main>
+</div>
+</body>
+</html>

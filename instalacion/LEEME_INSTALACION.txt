@@ -1,0 +1,26 @@
+CUADERNO DE CAMPO - INSTALACION EN WINDOWS
+==========================================
+
+Requisitos
+  - Windows 10 u 11.
+  - Python 3.10 o superior (https://www.python.org/downloads/). En el instalador de Python
+    marque "Add python.exe to PATH".
+  - Conexion a internet solo durante la instalacion (se descargan NumPy, pandas y SciPy).
+
+Pasos
+  1. Descomprima el proyecto (por ejemplo en Descargas).
+  2. Abra la carpeta "instalacion" y haga doble clic en instalar_windows.bat.
+  3. Al terminar aparece el acceso directo "Cuaderno de Campo" en el escritorio y en el menu Inicio.
+  4. Haga doble clic en el acceso directo. Se abre una ventana negra (el servidor) y, en unos
+     segundos, el navegador en http://127.0.0.1:8765/. Para terminar, cierre la ventana negra.
+
+Sin instalador (cualquier sistema)
+  python -m pip install -r requirements-aplicativo.txt
+  python -m aplicativo
+
+Desinstalar
+  Ejecute desinstalar_windows.bat (queda copiado en %LOCALAPPDATA%\CuadernoDeCampo).
+
+Privacidad
+  El aplicativo solo escucha en 127.0.0.1, no usa internet al ejecutarse y no guarda datos:
+  todo vive en memoria hasta que se cierra la ventana negra.

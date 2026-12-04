@@ -1,13 +1,13 @@
-# Sistema adaptativo con IA para el autocuidado y el turismo rural (ANUC Villeta)
+# Sistema adaptativo basado en IA para el autocuidado y el turismo rural
 
-Código del Trabajo de Fin de Máster «Sistema adaptativo con inteligencia artificial para el
-autocuidado y el turismo rural en la ANUC Villeta» (UNIR, Máster Universitario en Inteligencia
-Artificial). Incluye el motor adaptativo (BKT y bandidos contextuales con máscara de seguridad), el
+Código del Trabajo de Fin de Máster «Sistema adaptativo basado en IA para el autocuidado y el
+turismo rural» (UNIR, Máster Universitario en Inteligencia Artificial), pensado para la Asociación
+Nacional de Usuarios Campesinos (ANUC) de Villeta, Cundinamarca. Incluye el motor adaptativo (BKT y bandidos contextuales con máscara de seguridad), el
 generador de perfiles sintéticos y el simulador, el recomendador de rutas, el asistente RAG, el
 servicio de voz y la API.
 
 > **Estado de este repositorio.** El motor adaptativo, el simulador, el generador, el recomendador de
-> rutas, el análisis estadístico y el benchmark están implementados y probados (`pytest`: 66 pruebas).
+> rutas, el análisis estadístico y el benchmark están implementados y probados (`pytest`: 90 pruebas).
 > El asistente RAG y la voz se probaron con los respaldos sin red (`EmbedderHash`, `VerificadorLexico`,
 > `GeneradorExtractivo`); los modelos de producción (E5, ChromaDB, NLI, Whisper, VITS, el LLM) y los
 > endpoints de FastAPI están escritos pero **no se han ejecutado todavía**. Los respaldos son solo para
@@ -29,6 +29,9 @@ rutas/
     optw.py           # Heurística de inserción y búsqueda local; óptimo exacto
     evaluar_optw.py   # Comparación en 30 instancias
 api/  rag/  voz/      # Orquestación FastAPI, asistente RAG y servicio de voz
+aplicativo/           # Cuaderno de Campo: aplicación web local de demostración (servidor, interfaz, corpus demo)
+instalacion/          # Instalador para Windows (.bat), acceso directo y desinstalador
+docs/                 # Manual de usuario y capturas de pantalla
 experimentos/
     ejecutar.py       # Escenarios E1-E6, políticas y semillas 0-49
     analizar.py       # Bootstrap, Wilcoxon, Holm y delta de Cliff
@@ -38,6 +41,22 @@ experimentos/
 tests/                # Pruebas unitarias (pytest)
 bench.py              # Coste por decisión del motor adaptativo
 ```
+
+## Aplicativo de demostración (Cuaderno de Campo)
+
+Programa que se abre en el navegador y funciona solo en el equipo, sin internet y sin guardar datos.
+Reúne el perfil adaptativo, el recomendador de rutas, el asistente con abstención y el panel de
+simulación. Solo necesita NumPy, pandas y SciPy.
+
+```
+python -m pip install -r requirements-aplicativo.txt
+python -m aplicativo          # abre http://127.0.0.1:8765/
+```
+
+En Windows, ejecute `instalacion/instalar_windows.bat`: instala el programa y crea el acceso directo
+«Cuaderno de Campo». Las instrucciones completas, con capturas, están en
+[`docs/MANUAL_USUARIO.md`](docs/MANUAL_USUARIO.md). Los textos de las lecciones y del corpus son de
+demostración y no han sido validados por profesionales de salud ni de turismo.
 
 ## Instalación y pruebas
 
@@ -93,4 +112,4 @@ servicio de LLM compatible con la API de chat de OpenAI (variables `LLM_URL`, `L
 
 ## Cita y licencia
 
-Licencia: MIT (archivo `LICENSE`). Para citar el software, use `CITATION.cff`; el DOI de Zenodo se añadirá aquí al publicar la versión: [pendiente].
+Licencia: MIT (archivo `LICENSE`). Para citar el software, use `CITATION.cff`; DOI de Zenodo: [10.5281/zenodo.24249879](https://doi.org/10.5281/zenodo.24249879).

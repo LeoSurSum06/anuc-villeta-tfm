@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cuaderno-de-campo"
+version = "1.0.0"
+description = "Aplicativo de demostración del TFM: sistema adaptativo con IA para el autocuidado y el turismo rural"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Fredy Leonardo Martínez Rodríguez" }]
+dependencies = ["numpy>=1.26", "pandas>=2.0", "scipy>=1.11"]
+
+[project.scripts]
+cuaderno-de-campo = "aplicativo.__main__:main"
+
+[tool.setuptools]
+packages = ["adaptativo", "rutas", "api", "rag", "aplicativo"]
+
+[tool.setuptools.package-data]
+aplicativo = ["static/*", "static/fuentes/*", "corpus_demo/*.md"]
