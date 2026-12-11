@@ -112,4 +112,4 @@ servicio de LLM compatible con la API de chat de OpenAI (variables `LLM_URL`, `L
 
 ## Cita y licencia
 
-Licencia: MIT (archivo `LICENSE`). Para citar el software, use `CITATION.cff`; DOI de Zenodo: [10.5281/zenodo.24249878](https://doi.org/ 10.5281/zenodo.24249878).
+Licencia: MIT (archivo `LICENSE`). Para citar el software, use `CITATION.cff`; DOI de Zenodo: [10.5281/zenodo.24249878](https://doi.org/10.5281/zenodo.24249878).
